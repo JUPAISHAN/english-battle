@@ -178,7 +178,7 @@ const G={3:[
 ['Would you like some noodles?','你吃飽了，不想吃。','No, thank you.','Yes, please.',"No, I'm.",'不想要就禮貌地說 No, thank you.'],
 ["I'd like some pizza. 句中的 I'd 是？",'縮寫還原','I would','I do','I am',"I'd like = I would like，意思是「我想要」。"],
 ["I'd like a ___.",'我想要一個三明治。','sandwich','sandwiches','sandwichs','a 表示一個，後面用單數。'],
-['哪一個是不可數名詞？','不能直接加 s 的食物','soup','noodles','sandwiches','soup 是液體，不可數；noodles 和 sandwiches 都是複數。'],
+['哪一個是不可數名詞？','不能直接加 s 的食物','soup','dumpling','sandwich','soup 是液體，不可數，不加 s；dumpling 和 sandwich 可以一個一個數，複數是 dumplings、sandwiches。'],
 ["I'd like some French ___.",'我想要一些薯條。','fries','fry','frys','fry 去 y 加 ies，變成 fries。']],
 4:[
 ['What time ___ you get up?','你幾點起床？','do','does','are','主詞是 you，用 do。'],
@@ -279,7 +279,8 @@ async voice(n,t){this.hush();this.tok={};try{const q=SAY[n];if(!q)throw 0;const 
 for(const e of['pointerup','keydown'])addEventListener(e,()=>{ctx()},true);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 // 每一題選擇題的線索字，順序和 G 相同
-const CUE={3:[['you like','想吃'],['some'],['some'],['想喝'],['很餓，想吃'],['吃飽了，不想吃'],["I'd"],['a','一個'],['不可數','不能直接加 s'],['some']],
+// 單複數題不標提示，讓孩子自己判斷
+const CUE={3:[['you like','想吃'],[],[],['想喝'],['很餓，想吃'],['吃飽了，不想吃'],["I'd"],[],['不可數'],[]],
 4:[['you'],['he','他'],['She'],['I'],['He'],['My sister'],['you'],['Does'],['Does'],['six thirty','六點半'],['Do','的確'],[],[],[],['She']]};
 const rx=w=>w.map(x=>(/^\w/.test(x)?'\\b':'')+x.replace(/[.?*+]/g,'\\$&')+(/\w$/.test(x)?"(?![\\w'])":'')).join('|'),paint=(t,w,c)=>w&&w.length?t.replace(new RegExp(rx(w),'g'),m=>`<mark${c?` class="${c}"`:''}>${m}</mark>`):t;
 const gap=t=>t.replace(/＿+/g,'<mark class="gap" aria-label="空格"></mark>'),ansOf=(t,i,n)=>t.slice(0,i)+`<mark class="ans">${t.slice(i,i+n)}</mark>`+t.slice(i+n);
@@ -288,9 +289,9 @@ const keyw=t=>t.replace(/第三人稱單數|不可數|可數|複數|單數|原�
 /* ---------- 出題 ---------- */
 // 重打舊關卡時才加入的新題目
 const G2={3:[
-["I'd like a ___, please.",'我想要一個披薩。','pizza','pizzas','some pizza','a 表示一個，後面用單數。','',['a','一個']],
-['Would you like some ___?','你想吃點麵嗎？','noodles','noodle','a noodle','麵條可數，some 後面用複數，加 s。','',['some']],
-["I'd like some ___.",'我想要一些湯。','soup','soups','a soup','soup 不可數，不加 s，也不加 a。','',['some','湯']],
+["I'd like a ___, please.",'我想要一個披薩。','pizza','pizzas','some pizza','a 表示一個，後面用單數。','',[]],
+['Would you like some ___?','你想吃點麵嗎？','noodles','noodle','a noodle','麵條可數，some 後面用複數，加 s。','',[]],
+["I'd like some ___.",'我想要一些湯。','soup','soups','a soup','soup 不可數，不加 s，也不加 a。','',[]],
 ['What would you like ___ eat?','你想吃什麼？','to','for','at','would like 後面接 to，再接動詞 eat。','',['like','eat']],
 ['What would you like to eat?','你想點薯條。',"I'd like some French fries.",'Yes, I do.','No, thank you.',"回答想吃什麼，用 I'd like。",'',['薯條']],
 ['___ like some steak, please.','我想要一些牛排。',"I'd","I'm","It's","I'd like 是「我想要」。",'',['我想要']]],

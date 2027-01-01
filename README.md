@@ -2,6 +2,7 @@
 
 國小英語複習戰鬥遊戲。
 
+- `grade1/`：低年級「字母救援隊」，英文字母 A～Z 的聽、認、寫（不用排行榜）
 - `grade3/`：三年級「文具大作戰」，Here We Go 1 的 Unit 3～Review 2
 - `grade6/`：六年級「餐桌大作戰」，Wonder World 7 的 Unit 3～Review 2
 
