@@ -113,7 +113,9 @@ async start(){const m=sv.nomus?'':this.mode;if(!this.g||(this.cur?this.cur.m:'')
 async fx(n,w=0){if(sv.mute||!this.ctx())return;const t=ac.currentTime+w;try{const d=await this.load(n),b=ac.createBufferSource();b.buffer=d;b.connect(this.s);b.start(Math.max(t,ac.currentTime))}catch(e){}},
 duck(s){const g=this.g.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.09,t,.06);g.setTargetAtTime(.3,t+s,.3)},
 hush(){this.tok={};(this.vs||[]).forEach(b=>{try{b.stop()}catch(e){}});this.vs=[];try{speechSynthesis.cancel()}catch(e){}},
-zh(t){return new Promise(r=>{try{const v=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang)),V=v.find(x=>/TW|Hant/i.test(x.lang))||v[0];if(!V)return r();const u=new SpeechSynthesisUtterance(t);u.voice=V;u.lang=V.lang;u.rate=.9;u.onend=u.onerror=r;this.duck(2);speechSynthesis.speak(u);setTimeout(r,3000)}catch(e){r()}})},
+// 只用台灣國語的語音；香港粵語也會標成 zh / Hant，所以一定要看到 TW。沒有就不念，只看注音
+async twv(){const pick=()=>speechSynthesis.getVoices().filter(v=>/^(zh|cmn)[-_](.*[-_])?TW/i.test(v.lang)&&!/粵|粤|廣東|广东|canton|hong ?kong/i.test(v.name));let a=pick();for(let i=0;i<8&&!speechSynthesis.getVoices().length;i++){await wait(100);a=pick()}return a.find(v=>v.localService)||a[0]},
+async zh(t){try{const V=await this.twv();if(!V)return;await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.voice=V;u.lang='zh-TW';u.rate=.9;u.onend=u.onerror=r;this.duck(2);speechSynthesis.speak(u);setTimeout(r,3000)})}catch(e){}},
 // 先念中文提示（有的話），再依序念英文
 async say(list,zh){if(!this.ctx())return;this.hush();const me=this.tok={};if(sv.mute)return;$$('.ear').forEach(e=>e.classList.add('on'));try{if(zh)await this.zh(zh);if(this.tok!=me)return;const d=await this.load('say');if(this.tok!=me)return;let t=ac.currentTime+.05;const t0=t;for(const k of list){const q=SAY[k];if(!q)continue;const b=ac.createBufferSource();b.buffer=d;b.connect(this.v);b.start(t,q[0],q[1]);this.vs.push(b);t+=q[1]+.18}this.duck(t-t0);await wait((t-t0)*1000)}catch(e){}if(this.tok==me)$$('.ear').forEach(e=>e.classList.remove('on'))}};
 const nm=c=>'L-'+lo(c),wk=c=>WD[c][0].replace(' ','-');
