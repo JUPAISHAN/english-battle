@@ -1,0 +1,21 @@
+# 英語大作戰
+
+國小英語複習戰鬥遊戲。
+
+- `grade3/`：三年級「文具大作戰」，Here We Go 1 的 Unit 3～Review 2
+- `grade6/`：六年級「餐桌大作戰」，Wonder World 7 的 Unit 3～Review 2
+
+## 開啟網站（GitHub Pages）
+
+Settings → Pages → Source 選 `Deploy from a branch` → Branch 選 `main`、資料夾選 `/ (root)` → Save。
+
+## 開啟線上排行榜（Firebase）
+
+1. 到 https://console.firebase.google.com 建立專案，用免費的 Spark 方案。
+2. 建立 Firestore Database，地區選離台灣近的，例如 `asia-east1`，以正式版（production）模式啟動。
+3. 在 Firestore 的「規則」分頁，貼上 `firestore.rules` 的全部內容並發布。
+4. 在「專案設定」新增一個網頁應用程式，把 `apiKey` 和 `projectId` 填進 `config.js`。
+
+要刪除不當的名字：在 Firestore 的 `boards` → 關卡（例如 `HWG1-0` 是三年級第 1 關）→ `scores` 裡刪除那一筆。
+
+成績由玩家的瀏覽器送出，規則會擋掉格式不對的資料，但無法完全防止有人造假分數。

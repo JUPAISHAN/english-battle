@@ -1,0 +1,23 @@
+rules_version = '2';
+// 任何人都能看排行榜、新增一筆成績；不能修改或刪除（只有你能在主控台刪）。
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /boards/{board}/scores/{id} {
+      allow read: if board.matches('(WW7|HWG1)-[0-4]');
+      allow create: if board.matches('(WW7|HWG1)-[0-4]')
+        && request.resource.data.keys().hasOnly(['name','score','sec','level','total','pid','at'])
+        && request.resource.data.keys().hasAll(['name','score','sec','level','total','pid','at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 32
+        && request.resource.data.pid is string && request.resource.data.pid.size() <= 20
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score < 20000
+        && request.resource.data.sec is int
+        && request.resource.data.sec > 0 && request.resource.data.sec < 36000
+        && request.resource.data.level is int
+        && request.resource.data.level >= 0 && request.resource.data.level <= 3
+        && request.resource.data.total == request.resource.data.score - request.resource.data.sec * 5
+        && request.resource.data.at is timestamp;
+    }
+  }
+}
