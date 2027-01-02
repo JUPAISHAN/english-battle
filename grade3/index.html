@@ -319,7 +319,7 @@ let tk;const talk=(k,w=0)=>{const i=S.st,q=LINES[i][k=='hit'?1+(S.n%3):{intro:0,
 const SOUL=[
 {t:'堅盾',c:'#2f9fe8',fx:'shield',d:'每連對 2 題，抵擋下一次攻擊：10%、20%，最高 30%'},
 {t:'戰意',c:'#e8622a',fx:'power',d:'每連對 2 題，攻擊力 +5%，最高 +30%'},
-{t:'治癒',c:'#25a862',fx:'heal',d:'每連對 2 題補血：5%、15%，之後每次 20%'},
+{t:'治癒',c:'#25a862',fx:'heal',d:'連對 2 題補血 5%，連對 3 題 10%，連對 5 題 15%，之後再從頭算'},
 {t:'雙生',c:'#8f45e0',fx:'dual',d:'連對 2 題攻擊 +5%，連對 3 題 +10%，最高 +30%。體力低於 15% 時補血 10%，最多 3 次'},
 {t:'突破',c:'#d99a12',fx:'heal',d:'每連對 2 題補血 10%。體力全滿時還能繼續補，突破上限，最高 150'}];
 const HPX=150,owned=()=>ST.map((_,i)=>i).filter(i=>sv.stars[i]),forms=i=>Math.min(3,Math.max(0,((sv.wins||{})[i]??1)-1));
@@ -340,14 +340,14 @@ const GI={head:'<path d="M5 13a7 7 0 0114 0v6h-4v-5H9v5H5z"/>',shield:'<path d="
 const gearIcons=()=>`<span class="gear">${['head','shield','weapon'].map(k=>{const x=S.drop.includes(k);return`<svg viewBox="0 0 24 24" class="${x?'x':''}" role="img" aria-label="${gearName(k)}${x?'已掉落':''}">${GI[k]}${x?'<path d="M3 3l18 18"/>':''}</svg>`}).join('')}</span>`;
 // 答對後：看連對數決定要不要發動（新的加成從下一次攻擊開始算）
 function soulUp(w){const o=S.soul,c=S.combo;if(!o||S.ehp<=0)return'';const k=o.k;let t='',fx=SOUL[k].fx;
-if(k==3){const a=c%3==0?10:c%2==0?5:0;if(!a||o.boost>=30)return'';o.boost=Math.min(30,o.boost+a);t=`雙生　攻擊 +${o.boost}%`}
+if(k==2){const h=[15,0,5,10,0][c%5],g=Math.min(h,100-S.hp);if(!h)return'';S.hp+=g;t=g?`治癒　體力 +${g}`:'治癒　體力全滿'}
+else if(k==3){const a=c%3==0?10:c%2==0?5:0;if(!a||o.boost>=30)return'';o.boost=Math.min(30,o.boost+a);t=`雙生　攻擊 +${o.boost}%`}
 else{if(c%2)return'';o.lv++;
 if(k==0){o.shield=Math.min(30,o.lv*10);t=`堅盾　防禦 ${o.shield}%`}
 if(k==1){if(o.boost>=30)return'';o.boost=Math.min(30,o.boost+5);t=`戰意　攻擊 +${o.boost}%`}
-if(k==2){const h=[5,15,20][Math.min(2,o.lv-1)],g=Math.min(h,100-S.hp);S.hp+=g;t=g?`治癒　體力 +${g}`:'治癒　體力全滿'}
 if(k==4){const b=S.hp;S.hp=Math.min(HPX,b+10);if(S.hp>100)fx='over';t=S.hp==b?`突破　已達最高 ${HPX}`:S.hp>100?`突破上限！體力 ${S.hp}`:`療癒　體力 +${S.hp-b}`}}
 cast(k,fx,t,w+.85);return'<br>'+t}
-const soulLine=()=>{const o=S.soul;if(!o)return`<span>連對 ${S.combo}</span>`;const v=o.k==0?(o.shield?`防禦 ${o.shield}%`:'堅盾'):o.k==2?'治癒':o.k==4?(S.hp>100?`突破 +${S.hp-100}`:'突破'):o.boost?`攻擊 +${o.boost}%`:SOUL[o.k].t,n=S.combo%2;return`<span style="color:${SOUL[o.k].c};filter:brightness(.8)">魂　${v}</span><span class="pips" aria-label="再連對 ${2-n} 題發動">${[0,1].map(i=>`<u class="${i<n?'on':''}"></u>`).join('')}</span>`};
+const soulLine=()=>{const o=S.soul;if(!o)return`<span>連對 ${S.combo}</span>`;const v=o.k==0?(o.shield?`防禦 ${o.shield}%`:'堅盾'):o.k==2?'治癒':o.k==4?(S.hp>100?`突破 +${S.hp-100}`:'突破'):o.boost?`攻擊 +${o.boost}%`:SOUL[o.k].t,m=o.k==2?5:2,n=S.combo%m;return`<span style="color:${SOUL[o.k].c};filter:brightness(.8)">魂　${v}</span><span class="pips" aria-label="再連對 ${o.k==2?[2,1,1,2,1][n]:m-n} 題發動">${[...Array(m).keys()].map(i=>`<u class="${i<n?'on':''}"></u>`).join('')}</span>`};
 /* ---------- 分數、時間、排行榜 ---------- */
 const active=()=>S.view=='pick'||S.view=='q'&&S.q&&!S.q.done,now=()=>Date.now();
 // 只計作答時間：看解說和動畫時暫停
