@@ -257,8 +257,10 @@ const lv=i=>Math.min(3,(sv.wins=sv.wins||{})[i]??(sv.stars[i]?1:0)),open=i=>!!sv
 // 怪獸進化：每打贏一次就變強一點，最多三階
 const foe=(i,L)=>({...ST[i],n:['','加強版','狂飆','傳奇'][L]+ST[i].n,hp:Math.round(ST[i].hp*(1+.12*L)/10)*10,at:ST[i].at+L}),cur=()=>foe(S.st,S.L||0);
 const qid=q=>q.tag+'｜'+q.key;
-function deck(k,st,L=0){const seen=(sv.seen=sv.seen||{})[Math.min(CORE,ST.findIndex(x=>x.a==st.a))]||[],m={};for(const[o,ps]of L?[[1,0],[0,1],[1,1],[0,0]]:[[st.o,Math.random()*2|0]])for(const q of build(k,{...st,o},ps,L))m[qid(q)]=m[qid(q)]||q;
-const ks=new Set(seen.map(x=>x.slice(x.indexOf('｜')+1))),w=q=>{const i=seen.lastIndexOf(qid(q));return i<0?(sv.miss[q.key]?-3:ks.has(q.key)?-1:-2):i};return mix(Object.values(m)).sort((a,b)=>w(a)-w(b))}
+// 出題順序：先出最久沒看過的單字，同一個單字的不同題型會分開
+function deck(k,st,L=0){const seen=(sv.seen=sv.seen||{})[Math.min(CORE,ST.findIndex(x=>x.a==st.a))]||[],m={},last={},lq={},K={};for(const[o,ps]of L?[[1,0],[0,1],[1,1],[0,0]]:[[st.o,Math.random()*2|0]])for(const q of build(k,{...st,o},ps,L))m[qid(q)]=m[qid(q)]||q;
+seen.forEach((x,i)=>{last[x.slice(x.indexOf('｜')+1)]=i;lq[x]=i});const n=seen.length,w=a=>{const q=a[0],i=last[q.key];return i==null?(q.x?-1:-2):sv.miss[q.key]&&i<n-6?-3:i};
+for(const q of mix(Object.values(m)))(K[q.key]=K[q.key]||[]).push(q);const G_=Object.values(K);for(const a of G_)a.sort((x,y)=>(lq[qid(x)]??-1)-(lq[qid(y)]??-1));const A_=mix(G_).sort((a,b)=>w(a)-w(b)),d=[];for(let r=0,go=1;go;r++){go=0;for(const a of A_)if(a[r]){d.push(a[r]);go=1}}return d}
 function build(k,st){let d=[];for(const u of st.u){const ws=W[u];
 if(k=='v')ws.forEach(([e,z,p,pos])=>{const o=mix(ws.filter(w=>w[0]!=e&&w[1]!=z)),near=[...o.filter(w=>w[3]==pos),...o.filter(w=>w[3]!=pos)].slice(0,3),b={type:'c',key:e+'｜'+z,full:e+'　'+z,fh:`${e}　${z}<small class="kk kks">[${p}]</small>`,say:e,fly:e};
 d.push({...b,tag:'選出正確的英文',ask:z,sub:PN[pos],opts:mix([e,...near.map(w=>w[0])]),ans:e},{...b,tag:'選出正確的意思',ask:e,ear:1,opts:mix([z,...near.map(w=>w[1])]),ans:z},{...b,tag:'聽發音，選出意思',lis:1,ear:1,ask:e,opts:mix([z,...near.map(w=>w[1])]),ans:z})});
