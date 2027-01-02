@@ -17,6 +17,9 @@ button:disabled{opacity:.5;cursor:default}
 h1,h2,p{margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 靈魂照片 */
+.souls .soulb i{width:88px;height:88px;color:#fff;background:radial-gradient(circle at 50% 42%,#232a4c,#0c1022 75%);box-shadow:0 0 0 2px var(--sc,#8b94ab),0 0 12px var(--sc,#8b94ab)}.souls .soulb i img{width:86px;height:86px;border-radius:50%;opacity:1;image-rendering:auto;animation:soulf 1.7s ease-in-out infinite alternate}.soulb i svg{width:54px;height:54px;opacity:.75;filter:grayscale(.6) brightness(1.5) drop-shadow(0 0 4px var(--sc))}
+@keyframes soulf{from{transform:translateY(2px)}to{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.soulb i img{animation:none}}
 </style><link rel="icon" href="data:,"></head><body>
 <style>
 #app{min-height:100%;display:flex;flex-direction:column}
@@ -228,7 +231,7 @@ hero:`<path d="M60 70L20 176l70-14z" fill="#d92d3a"/><path d="M80 150v36M118 150
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let sv={stars:{},miss:{},mute:false,quiet:false};try{sv={...sv,...JSON.parse(localStorage.getItem('stationerybattle1')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem('stationerybattle1',JSON.stringify(sv))}catch(e){}};
-let ac,G3=null,ICO=[];const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended'&&!document.hidden)ac.resume();M.wake()}catch(e){}return ac};
+let ac,G3=null,ICO=[],SICO=[];const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended'&&!document.hidden)ac.resume();M.wake()}catch(e){}return ac};
 const slug=t=>(/^[A-Z]$/.test(t)?'L-':'')+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // 發音：預先錄好的美式英文；檔案讀不到時才用裝置的 en-US 語音
 const say=t=>{t=t.replace(/\s+/g,' ').trim();ctx();M.voice(slug(t),t)};
@@ -321,7 +324,7 @@ const SOUL=[
 {t:'戰意',c:'#e8622a',fx:'power',d:'每連對 2 題，攻擊力 +5%，最高 +30%'},
 {t:'治癒',c:'#25a862',fx:'heal',d:'連對 2 題補血 5%，連對 3 題 10%，連對 5 題 15%，之後再從頭算'},
 {t:'雙生',c:'#8f45e0',fx:'dual',d:'大魔王關卡限定。連對 2 題攻擊 +5%，3 到 4 題 +10%，5 題以上 +15%。體力低於 15% 時自動補血 10%，最多 3 次'},
-{t:'突破',c:'#d99a12',fx:'heal',d:'每連對 2 題補血 10%。體力全滿時還能繼續補，突破上限，最高 150'}];
+{t:'突破',c:'#d99a12',fx:'heal',d:'每連對 3 題，隨機出現一種：補血 10%、攻擊 +10%、防禦 +10%。補血時體力如果是滿的，可以突破上限，最高 150'}];
 const HPX=150,owned=()=>ST.map((_,i)=>i).filter(i=>sv.stars[i]),forms=i=>Math.min(3,Math.max(0,((sv.wins||{})[i]??1)-1));
 const BOSS=ST.length-1,soulOf=i=>i==BOSS?3:i==4?2:i-1,canEq=(k,i)=>k!=3||i==BOSS,soulName=k=>ST[k].n+'之魂';
 const cast=(k,kind,txt,wait)=>{const me=S;setTimeout(()=>{if(S!=me||S.view=='end')return;const e=$('cast');e.style.setProperty('--sc',SOUL[k].c);e.innerHTML=`<small>${soulName(k)}</small>${txt}`;kick(e,'on')},wait*1000);M.fx(kind=='rescue'||kind=='over'?'heal':kind,wait);if(kind=='over')M.fx('power',wait+.55);G3&&G3.cast(kind,wait,S.soul)};
@@ -340,14 +343,16 @@ const GI={head:'<path d="M5 13a7 7 0 0114 0v6h-4v-5H9v5H5z"/>',shield:'<path d="
 const gearIcons=()=>`<span class="gear">${['head','shield','weapon'].map(k=>{const x=S.drop.includes(k);return`<svg viewBox="0 0 24 24" class="${x?'x':''}" role="img" aria-label="${gearName(k)}${x?'已掉落':''}">${GI[k]}${x?'<path d="M3 3l18 18"/>':''}</svg>`}).join('')}</span>`;
 // 答對後：看連對數決定要不要發動（新的加成從下一次攻擊開始算）
 function soulUp(w){const o=S.soul,c=S.combo;if(!o||S.ehp<=0)return'';const k=o.k;let t='',fx=SOUL[k].fx;
-if(k==2){const h=[15,0,5,10,0][c%5],g=Math.min(h,100-S.hp);if(!h)return'';S.hp+=g;t=g?`治癒　體力 +${g}`:'治癒　體力全滿'}
+if(k==4){if(c%3)return'';const L=[];S.hp<HPX&&L.push('h');o.boost<30&&L.push('a');o.shield<30&&L.push('d');const z=L[Math.random()*L.length|0];
+if(!z)t='突破　全部都到最高了';else if(z=='a'){o.boost+=10;fx='power';t=`突破　攻擊 +${o.boost}%`}else if(z=='d'){o.shield+=10;fx='shield';t=`突破　防禦 ${o.shield}%`}
+else{const b=S.hp;S.hp=b<100?Math.min(100,b+10):Math.min(HPX,b+10);if(S.hp>100)fx='over';t=S.hp>100?`突破上限！體力 ${S.hp}`:`突破　體力 +${S.hp-b}`}}
+else if(k==2){const h=[15,0,5,10,0][c%5],g=Math.min(h,100-S.hp);if(!h)return'';S.hp+=g;t=g?`治癒　體力 +${g}`:'治癒　體力全滿'}
 else if(k==3){const a=c>4?15:c>2?10:c>1?5:0;if(a==o.boost)return'';o.boost=a;t=`雙生　攻擊 +${o.boost}%`}
 else{if(c%2)return'';o.lv++;
 if(k==0){o.shield=Math.min(30,o.lv*10);t=`堅盾　防禦 ${o.shield}%`}
-if(k==1){if(o.boost>=30)return'';o.boost=Math.min(30,o.boost+5);t=`戰意　攻擊 +${o.boost}%`}
-if(k==4){const b=S.hp;S.hp=Math.min(HPX,b+10);if(S.hp>100)fx='over';t=S.hp==b?`突破　已達最高 ${HPX}`:S.hp>100?`突破上限！體力 ${S.hp}`:`療癒　體力 +${S.hp-b}`}}
+if(k==1){if(o.boost>=30)return'';o.boost=Math.min(30,o.boost+5);t=`戰意　攻擊 +${o.boost}%`}}
 cast(k,fx,t,w+.85);return'<br>'+t}
-const soulLine=()=>{const o=S.soul;if(!o)return`<span>連對 ${S.combo}</span>`;const v=o.k==0?(o.shield?`防禦 ${o.shield}%`:'堅盾'):o.k==2?'治癒':o.k==4?(S.hp>100?`突破 +${S.hp-100}`:'突破'):o.boost?`攻擊 +${o.boost}%`:SOUL[o.k].t,m=o.k==2||o.k==3?5:2,n=o.k==3?Math.min(5,S.combo):S.combo%m,nx=o.k==2||o.k==3?[2,1,1,2,1,0][n]:m-n;return`<span style="color:${SOUL[o.k].c};filter:brightness(.8)">魂　${v}</span><span class="pips" aria-label="${nx?`再連對 ${nx} 題發動`:'加成已達最高'}">${[...Array(m).keys()].map(i=>`<u class="${i<n?'on':''}"></u>`).join('')}</span>`};
+const soulLine=()=>{const o=S.soul;if(!o)return`<span>連對 ${S.combo}</span>`;const v=o.k==0?(o.shield?`防禦 ${o.shield}%`:'堅盾'):o.k==2?'治癒':o.k==4?[S.hp>100?`+${S.hp-100}`:'',o.boost?`攻${o.boost}`:'',o.shield?`防${o.shield}`:''].filter(Boolean).join(' ')||'突破':o.boost?`攻擊 +${o.boost}%`:SOUL[o.k].t,m=o.k==2||o.k==3?5:o.k==4?3:2,n=o.k==3?Math.min(5,S.combo):S.combo%m,nx=o.k==2||o.k==3?[2,1,1,2,1,0][n]:m-n;return`<span style="color:${SOUL[o.k].c};filter:brightness(.8)">魂　${v}</span><span class="pips" aria-label="${nx?`再連對 ${nx} 題發動`:'加成已達最高'}">${[...Array(m).keys()].map(i=>`<u class="${i<n?'on':''}"></u>`).join('')}</span>`};
 /* ---------- 分數、時間、排行榜 ---------- */
 const active=()=>S.view=='pick'||S.view=='q'&&S.q&&!S.q.done,now=()=>Date.now();
 // 只計作答時間：看解說和動畫時暫停
@@ -506,7 +511,14 @@ const make=(k,n,L)=>{const g=new T.Group();U=g.userData={eyes:[],maws:[],tn:[],w
 const lights=s=>{s.add(new T.HemisphereLight(0xffffff,0x99a4b8,.72));const d=new T.DirectionalLight(0xfff3dc,.62);d.position.set(1,10,11);s.add(d);return d};
 // 關卡小圖（怪獸進化後會重畫）
 const is=new T.Scene();lights(is);const icam=new T.PerspectiveCamera(30,1,.1,50);icam.position.set(3,4.8,14.5);icam.lookAt(0,3.1,0);const IL=[];
-const icons=()=>{let ch=0;ST.forEach((t,i)=>{const L=lv(i);if(IL[i]===L)return;if(!ch){ch=1;ren.setPixelRatio(1);ren.setSize(144,144,false)}IL[i]=L;const g=make(t.a,0,L);if(g.userData.orb)g.userData.orb.forEach((m,k)=>{const a=k*1.3;m.position.set(Math.cos(a)*2.7,2.4+Math.sin(a*2)*.9,Math.sin(a)*1.9)});is.add(g);ren.render(is,icam);ICO[i]=cv.toDataURL();is.remove(g)});return ch};icons();
+// 靈魂照片：把怪獸變成半透明、發光、下半身飄散的幽靈
+const ghost=(src,N,col)=>{const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},a=mk(N,N),x=a.getContext('2d'),R=[col>>16&255,col>>8&255,col&255];
+for(let y=0;y<N;y++){const k=Math.max(0,y/N-.5)*2,o=Math.sin(y/N*26)*k*k*N*.055,s=1-k*k*.3;x.drawImage(src,0,y*src.height/N,src.width,src.height/N,(N-N*s)/2+o,y,N*s,1)}
+const d=x.getImageData(0,0,N,N),p=d.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const y=(i/4/N|0)/N,l=Math.min(1,(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255*1.15);for(let j=0;j<3;j++)p[i+j]=l<.4?R[j]*(.12+l*1.9):R[j]*.88+(255-R[j]*.88)*Math.min(1,(l-.4)*1.9);p[i+3]*=(y<.52?.9:.9*Math.max(0,1-(y-.52)/.42))}
+x.putImageData(d,0,0);const b=mk(N,N),z=b.getContext('2d'),h='rgb('+R+')';z.shadowColor=h;z.shadowBlur=N*.06;z.globalAlpha=.5;z.drawImage(a,-N*.02,-N*.03,N*1.04,N*1.04);z.shadowBlur=0;z.globalAlpha=1;z.drawImage(a,-N*.02,-N*.03,N*1.04,N*1.04);
+z.fillStyle='#fff';for(const[u,v,r]of[[.2,.74,.014],[.33,.88,.02],[.62,.9,.016],[.78,.78,.022],[.86,.3,.014],[.13,.35,.016]]){z.beginPath();z.arc(u*N,v*N,r*N,0,7);z.fill()}return b.toDataURL()};
+const SC=[0x55c8ff,0xff7a3a,0x58f09a,0xbb7dff,0xffcf4a];
+const icons=()=>{let ch=0;ST.forEach((t,i)=>{const L=lv(i);if(IL[i]===L)return;if(!ch){ch=1;ren.setPixelRatio(1);ren.setSize(144,144,false)}IL[i]=L;const g=make(t.a,0,L);if(g.userData.orb)g.userData.orb.forEach((m,k)=>{const a=k*1.3;m.position.set(Math.cos(a)*2.7,2.4+Math.sin(a*2)*.9,Math.sin(a)*1.9)});is.add(g);ren.render(is,icam);ICO[i]=cv.toDataURL();is.remove(g);if(!SICO[i]){const g=make(t.a,0,0);is.add(g);ren.render(is,icam);SICO[i]=ghost(cv,cv.width,SC[i]);is.remove(g)}});return ch};icons();
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,90),sun=lights(sc);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-8,far:40});sun.shadow.bias=-.002;
 const tex=pxT((c,n)=>{for(let x=0;x<n;x++)for(let y=0;y<n;y++){const b=((x>>4)*7+(y>>4)*13)%4,v=rn(),e=(x&15)==0||(y&15)==0;let g=[226,238,218,232][b]+(v<.15?-34:v<.4?-14:v>.9?17:0)-(e?26:0);c.fillStyle=`rgb(${g},${g},${g})`;c.fillRect(x,y,1,1)}},64);
 tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(20,11.5);tex.anisotropy=4;
@@ -552,7 +564,7 @@ const world=k=>{const E=ENV[k];for(const m of[...back.children]){back.remove(m);
 HOR.set(E.sky[2]).lerp(new T.Color(E.sky[1]),.35);bg0.copy(HOR);gm0.set(E.g);sun.color.set(E.light||0xfff3dc);sun.intensity=.68;hemi.intensity=.66;hemi.color.set(E.light||0xffffff);cl.visible=!!E.cloud;wm.color.set(E.cloud||0xffffff);W=E.wx;for(let i=0;i<WN;i++)wxM.setColorAt(i,new T.Color(W[0][i%2]));wxM.instanceColor.needsUpdate=true;drift(0,0)};
 const cl=new T.Group();sc.add(cl);const wm=new T.MeshBasicMaterial({color:0xffffff,fog:false});for(const[x,y,z]of[[-9,9,-14],[7,10,-15],[-1,11,-18],[17,9,-15]])for(const[a,b,w]of[[0,0,4],[.6,.6,2.2]]){const m=new T.Mesh(new T.BoxGeometry(w,.7,1.5),wm);m.position.set(x+a,y+b,z);cl.add(m)}
 // 靈魂：把魔王變成半透明發光的小分身
-const SC=[0x55c8ff,0xff7a3a,0x58f09a,0xbb7dff,0xffcf4a],gh={},spirit=(c,k)=>{const q=new T.Color(c),h=q.r+q.g+q.b<.45?.3:.62,x=q.lerp(new T.Color(SC[k]),h).getHex();return gh[x]=gh[x]||new T.MeshBasicMaterial({color:x,transparent:true,opacity:.93,fog:false})};
+const gh={},spirit=(c,k)=>{const q=new T.Color(c),h=q.r+q.g+q.b<.45?.3:.62,x=q.lerp(new T.Color(SC[k]),h).getHex();return gh[x]=gh[x]||new T.MeshBasicMaterial({color:x,transparent:true,opacity:.93,fog:false})};
 const C={soul:{g:null,d:-1,k:-1},hero:{g:make('hero',rank()),d:1,tier:rank()},foe:{g:null,d:-1}};sc.add(C.hero.g);let cur=-1,gap=2.9,ex=0;
 const heal=c=>{c.dead=0;c.g.visible=true;for(const o of c.g.userData.ms){o.m.position.copy(o.p);o.m.rotation.copy(o.r)}};
 const smash=(c,now)=>{c.dead=Math.max(now,c.at||0)+(calm?0:c.d<0?950:330);for(const o of c.g.userData.ms)o.v=[(Math.random()-.5)*10,3+Math.random()*8,(Math.random()-.3)*8,Math.random()*9-4]};
@@ -689,8 +701,9 @@ const SI={v:'<path d="M50 6l8 8-30 34-8-8z" fill="#fff"/><path d="M50 6l8 8-30 3
 g:'<path d="M8 36l30-20 10 14-30 20z" fill="#fff"/><path d="M13 43l30-20 5 7-30 20z" fill="#bcd6f7"/><circle cx="18" cy="48" r="10" fill="#ffc93c"/><circle cx="18" cy="48" r="4" fill="#1767cf"/><circle cx="54" cy="13" r="7" fill="#ff8a2b"/><circle cx="55" cy="12" r="3.5" fill="#ffe14a"/>',
 p:'<path d="M32 3l6 17 18 1-14 11 5 18-15-10-15 10 5-18L8 21l18-1z" fill="#ffe14a"/><text x="32" y="37" text-anchor="middle" font-family="Lexend,Arial" font-weight="700" font-size="17" fill="#5a1fa3">Aa</text><path d="M10 50v8M6 54h8M54 48v8M50 52h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'};
 /* ---------- 背包：怪獸圖鑑、靈魂，重打關卡時自由選靈魂 ---------- */
+const spict=i=>SICO[i]?`<img src="${SICO[i]}" alt="">`:pict(i);
 const pict=i=>ICO[i]?`<img src="${ICO[i]}" alt="">`:$('scene').classList.contains('flat')?svg(ART[ST[i].a]):'<em></em>';
-const soulCard=(k,on,act,lab,no)=>`<button class="soulb${no?' lk':''}" ${no?'disabled':''} data-a="${act}" data-i="${k}" aria-pressed="${on}" style="--sc:${k<0?'#8b94ab':SOUL[k].c}"><i>${k<0?'':pict(k)}</i><span><b>${k<0?'不帶靈魂':`${SOUL[k].t}`}</b><small>${k<0?'靠自己的力量戰鬥。每連對 3 題，體力 +15':`${soulName(k)}<br>${SOUL[k].d}`}</small></span><u>${lab||(on?'已選':'')}</u></button>`;
+const soulCard=(k,on,act,lab,no)=>`<button class="soulb${no?' lk':''}" ${no?'disabled':''} data-a="${act}" data-i="${k}" aria-pressed="${on}" style="--sc:${k<0?'#8b94ab':SOUL[k].c}"><i>${k<0?'':spict(k)}</i><span><b>${k<0?'不帶靈魂':`${SOUL[k].t}`}</b><small>${k<0?'靠自己的力量戰鬥。每連對 3 題，體力 +15':`${soulName(k)}<br>${SOUL[k].d}`}</small></span><u>${lab||(on?'已選':'')}</u></button>`;
 const V={
 equip:()=>`<div class="card"><p class="ask" style="margin:0 0 12px">選一個靈魂助陣<small>第 ${S.pk+1} 關　${foe(S.pk,lv(S.pk)).n}</small></p><div class="souls">${[...owned(),-1].map(k=>soulCard(k,S.k==k,'pickS',canEq(k,S.pk)?'':'大魔王限定',!canEq(k,S.pk))).join('')}</div><div class="row"><button class="egg" id="go" data-a="go">出發！</button><button data-a="map">回地圖</button></div></div>`,
 bag(){const o=owned(),i=S.sel;return`<div class="card"><p class="ask" style="margin:0">背包<small>打敗 ${o.length}／5 隻怪獸，收集 ${o.length}／5 個靈魂</small></p>
