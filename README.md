@@ -8,6 +8,8 @@
 - `grade6/`：六年級「餐桌大作戰」，Wonder World 7 的 Unit 3～Review 2
 - `grade7/`：國一上「街頭大作戰」，翰林版 Unit 1～Unit 6
 
+三年級、四年級、六年級、國一：原本的關卡全部打完後，會開啟「新怪獸區」，連原本的共 50 隻怪獸，靈魂技能隨機分配。排行榜代號是 `遊戲代號-9`。
+
 ## 開啟網站（GitHub Pages）
 
 Settings → Pages → Source 選 `Deploy from a branch` → Branch 選 `main`、資料夾選 `/ (root)` → Save。
